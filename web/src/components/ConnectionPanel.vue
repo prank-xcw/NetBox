@@ -523,7 +523,7 @@ watch(
   gap: 10px;
 }
 
-.conn { gap: 8px; padding: 10px 42px 10px 14px; background: var(--panel); }
+.conn { gap: 8px; padding: 10px 14px; background: var(--panel); }
 .section-label { color: var(--text); font-weight: 700; margin-right: 4px; white-space: nowrap; }
 .chip { max-width: 100%; border-radius: 8px; padding: 2px 6px 2px 9px; }
 .x { min-height: 24px; min-width: 24px; padding: 2px; }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
+import { ElButton } from "element-plus/es/components/button/index";
 
 import AppSelect from "./components/AppSelect.vue";
 import ChecksumPanel from "./components/ChecksumPanel.vue";
@@ -46,7 +47,7 @@ applyTheme();
 
 const checksumOpen = ref(false);
 const sendPanel = ref<InstanceType<typeof SendPanel>>();
-const configButton = ref<HTMLButtonElement>();
+const configButton = ref<InstanceType<typeof ElButton>>();
 
 // Keep the right-hand workbench resizable and remember its width.
 const SIDE_KEY = "commprobe.layout.sendWidth";
@@ -121,7 +122,7 @@ onUnmounted(() => window.removeEventListener("resize", clampOnResize));
       <div class="brand-block"><span class="brand">ProbeDock</span><span class="brand-subtitle">通信调试</span></div>
       <span v-if="state.lastError" class="error-banner" role="alert">{{ state.lastError }}</span>
       <span class="spacer" />
-      <button ref="configButton" type="button" @click="sendPanel?.showConfig(configButton)">配置</button>
+      <ElButton ref="configButton" @click="sendPanel?.showConfig(configButton?.$el)">连接配置</ElButton>
       <AppSelect
         v-model="theme"
         class="theme"
@@ -133,9 +134,9 @@ onUnmounted(() => window.removeEventListener("resize", clampOnResize));
         ]"
       />
       <div class="pop-wrap">
-        <button :class="{ on: checksumOpen }" :aria-expanded="checksumOpen" @click="checksumOpen = !checksumOpen" @keydown.esc="checksumOpen = false">
+        <ElButton :class="{ on: checksumOpen }" :aria-expanded="checksumOpen" @click="checksumOpen = !checksumOpen" @keydown.esc="checksumOpen = false">
           校验计算器
-        </button>
+        </ElButton>
         <div v-if="checksumOpen" class="overlay" @click="checksumOpen = false" />
         <div v-if="checksumOpen" class="pop">
           <ChecksumPanel />

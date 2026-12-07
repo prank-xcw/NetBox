@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, reactive, ref, watch } from "vue";
+import { ElButton } from "element-plus/es/components/button/index";
 
 import { sendMsg, state } from "../store";
 import type { TextEncoding } from "../shared/protocol";
@@ -377,6 +378,7 @@ onUnmounted(() => {
     <ConnectionPanel ref="connectionPanel" />
     <!-- 快捷发送区：控件一行 + 内容一框，敲完即发 -->
     <div class="quick">
+      <div class="quick-heading"><strong>发送报文</strong><span>Enter 发送 · Shift + Enter 换行</span></div>
       <div class="quick-controls">
         <AppSelect
           v-if="openConnections.length !== 1"
@@ -454,21 +456,22 @@ onUnmounted(() => {
             :aria-expanded="favoritesOpen"
             @click="openFavorites"
           >常用（{{ items.length }}）<span v-if="activeFavoritesLoops"> · 循环中 {{ activeFavoritesLoops }}</span></button>
-          <button
-            class="primary send-btn"
+          <ElButton
+            type="primary"
+            class="send-btn"
             :disabled="!targetReady"
             title="Enter 也可以发送"
             @click="quickSend"
           >
             发送
-          </button>
+          </ElButton>
         </div>
       </div>
       <div v-if="!targetReady" class="feedback enable-hint">
         <span class="dim">{{
           quickTarget
-            ? "◎ 已监听——等待客户端连入后，这里即可发送（届时为广播：发给所有已连入的客户端）"
-            : "↖ 先在上方连接条点「连接 / 监听」开启一条连接——编辑框、发送、循环随之恢复可用"
+            ? "正在监听，客户端连入后即可广播发送。"
+            : "选择连接配置并建立连接后即可发送。"
         }}</span>
       </div>
       <div v-else-if="quickAnalysis" class="feedback">
@@ -938,4 +941,19 @@ onUnmounted(() => {
 .item { border: 0; border-top: 1px solid var(--separator); border-radius: 0; background: transparent; margin: 0; padding: 7px 0; }
 .badge { border-radius: 5px; }
 .collapse-btn, .link { box-shadow: none; }
+
+.quick-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.quick-heading strong { color: var(--text); font-size: 13px; font-weight: 650; }
+.quick-heading span { color: var(--text-dim); font-size: 11px; }
+.quick .mode { width: 84px; }
+.quick .target { width: 112px; }
+.send-side .quick-heading { order: 0; }
+.send-side .quick-controls { order: 1; }
+.send-side .feedback { order: 2; }
+.send-side .quick-row { order: 3; }
+.quick-editor { border-radius: 8px; line-height: 1.6; }
+.quick-actions { padding-top: 2px; }
+.favorites-titlebar { background: var(--toolbar); }
+.items-head { background: var(--panel); }
+.item { gap: 8px; }
 </style>

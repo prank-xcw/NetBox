@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { ElButton } from "element-plus/es/components/button/index";
 
 import {
   CHECKSUM_ALGORITHMS,
@@ -51,6 +52,7 @@ async function copy(): Promise<void> {
       <AppSelect v-model="algo" :options="algoOptions" title="校验算法" />
     </div>
     <div class="row">
+      <label class="field-label">输入格式</label>
       <AppSelect
         v-model="inputMode"
         title="输入格式"
@@ -61,7 +63,8 @@ async function copy(): Promise<void> {
       />
     </div>
     <div class="row">
-      <textarea
+      <label class="field-label" for="checksum-input">待校验内容</label>
+      <textarea id="checksum-input"
         v-model="input"
         aria-label="待校验内容"
         rows="3"
@@ -69,8 +72,8 @@ async function copy(): Promise<void> {
       ></textarea>
     </div>
     <div class="result-row">
-      <code class="result">{{ result || "—" }}</code>
-      <button :disabled="!result || result.startsWith('⚠')" @click="copy">复制</button>
+      <div class="result-content"><span class="result-label">计算结果</span><code class="result">{{ result || "—" }}</code></div>
+      <ElButton :disabled="!result || result.startsWith('⚠')" @click="copy">复制</ElButton>
     </div>
     <p v-if="wireOrder" class="dim">Modbus 线上序（低字节在前）：{{ wireOrder }}</p>
     <p class="dim">{{ CHECKSUM_ALGORITHMS[algo].detail }}</p>
@@ -120,4 +123,8 @@ textarea { background: var(--bg); padding: 8px; font-family: "SF Mono", Menlo, C
 
 h2 { font-size: 14px; font-weight: 650; }
 .result-row { border: 0; }
+
+.result-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.result-label { color: var(--text-dim); font-size: 11px; }
+.result { font-variant-numeric: tabular-nums; }
 </style>

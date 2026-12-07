@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
+import { ElButton } from "element-plus/es/components/button/index";
+import { ElInput } from "element-plus/es/components/input/index";
 
 import { state } from "../store";
 import AppSelect from "./AppSelect.vue";
@@ -176,7 +178,7 @@ function clear(): void {
   <section class="log" aria-label="通信日志">
     <div class="log-heading"><div><h1>通信日志</h1><span>监控收发数据与连接活动</span></div><span class="log-count">{{ totalShown }}</span></div>
     <div class="toolbar">
-      <input v-model="filterText" class="filter" placeholder="搜索 HEX 或文本" aria-label="过滤日志：HEX 片段或文本" />
+      <ElInput v-model="filterText" class="filter" placeholder="搜索 HEX 或文本" aria-label="过滤日志：HEX 片段或文本" clearable />
       <AppSelect
         v-model="dirFilter"
         title="日志方向"
@@ -212,7 +214,7 @@ function clear(): void {
             { value: 'gb18030', label: 'GB18030' },
         ]"
       />
-      <button @click="clear">清空</button>
+      <ElButton @click="clear">清空</ElButton>
     </div>
     <div ref="logEl" class="entries" @scroll.passive="onScroll">
       <div v-if="rows.length === 0" class="placeholder">
@@ -374,4 +376,15 @@ function clear(): void {
 .entries { padding: 0 18px; background: var(--panel); }
 .entry { margin: 0; padding: 10px 10px 10px 12px; border-left-width: 2px; border-bottom: 1px solid var(--separator); border-radius: 0; }
 .empty-icon { border: 0; border-radius: 12px; color: var(--text-dim); }
+
+.toolbar { gap: 8px; }
+.toolbar .filter { flex: 1 1 180px; min-width: 140px; }
+.toolbar label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.log-heading { padding: 16px 18px 12px; }
+.log-heading h1 { font-size: 15px; }
+.log-count { font-variant-numeric: tabular-nums; }
+.entry { transition: background-color 150ms ease; }
+.entry:hover { background: var(--panel-2); }
+.meta { align-items: center; }
+.arrow { min-width: 38px; }
 </style>
