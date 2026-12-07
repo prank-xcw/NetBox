@@ -46,7 +46,7 @@ function loadItems(): SendItem[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultItems();
     const parsed = JSON.parse(raw) as SendItem[];
-    if (!Array.isArray(parsed) || parsed.length === 0) return defaultItems();
+    if (!Array.isArray(parsed)) return defaultItems();
     return parsed;
   } catch {
     return defaultItems();
@@ -59,11 +59,13 @@ const quickTarget = ref("");
 const quickMode = ref<"hex" | "text">(draft.mode);
 const quickEncoding = ref<TextEncoding>(draft.encoding);
 const quickContent = ref(draft.content);
+const quickLabel = ref("");
 const quickLoopMs = ref(draft.loopMs);
 const quickLooping = ref(false);
 const favoritesOpen = ref(false);
 const favoritesButton = ref<HTMLButtonElement>();
 const favoritesCloseButton = ref<HTMLButtonElement>();
+const quickEditor = ref<HTMLTextAreaElement>();
 
 function trapFavoritesFocus(event: KeyboardEvent): void {
   if (!isSideDock.value || !favoritesOpen.value || event.key !== "Tab") return;
@@ -200,13 +202,6 @@ const targetReady = computed(() => {
   return true;
 });
 
-/** 禁用指引文案：无连接 vs 已监听但无客户端 */
-const rowHint = computed(() =>
-  quickTarget.value
-    ? "已监听但还没有客户端连入——对端连上后即可发送"
-    : "这一行还没有目标——在上方连接条点「连接 / 监听」开启后即可输入发送",
-);
-
 const loops = reactive(new Map<string, ReturnType<typeof setInterval>>());
 const activeFavoritesLoops = computed(() => items.value.filter((item) => loops.has(item.id)).length);
 
@@ -259,6 +254,7 @@ function startLoop(key: string, target: string, p: Payload, intervalMs: number):
 
 /** 快捷条：发送（首次点击发送；若在循环中先停） */
 function quickSend(): void {
+  if (!targetReady.value) return;
   if (quickContent.value.trim() === "") {
     state.lastError = "发送内容为空";
     return;
@@ -302,12 +298,23 @@ function saveQuickAsItem(): void {
   }
   items.value.push({
     id: crypto.randomUUID(),
-    label: "",
+    label: quickLabel.value.trim(),
     mode: quickMode.value,
     content: quickContent.value,
     encoding: quickEncoding.value,
     loopMs: 0,
   });
+  quickLabel.value = "";
+}
+
+/** 点击常用报文后恢复内容、格式和编码，供用户继续编辑。 */
+function loadItem(item: SendItem): void {
+  quickLabel.value = item.label;
+  quickMode.value = item.mode;
+  quickEncoding.value = item.encoding;
+  quickContent.value = item.content;
+  favoritesOpen.value = false;
+  void nextTick(() => quickEditor.value?.focus());
 }
 
 function sendItem(item: SendItem): void {
@@ -424,27 +431,22 @@ onUnmounted(() => {
         <button :class="{ looping: quickLooping }" :disabled="!targetReady" @click="toggleQuickLoop">
           {{ quickLooping ? "停循环" : "循环" }}
         </button>
-        <button title="把当前内容存为常用条目" @click="saveQuickAsItem">保存报文</button>
       </div>
-      <!-- 搜索引擎式：输入框与发送按钮同排；缺依赖禁用时 hover 有响应 -->
-      <div class="quick-row" :class="{ blocked: !targetReady }" :data-hint="rowHint">
+      <!-- 输入内容可提前编辑；连接就绪后才能发送。 -->
+      <div class="quick-row">
         <textarea
+          ref="quickEditor"
           v-model="quickContent"
           class="quick-editor"
           aria-label="发送内容"
-          :disabled="!targetReady"
-          :placeholder="
-            targetReady
-              ? quickMode === 'hex'
-                ? '01 03 00 00 00 02 C4 0B'
-                : '要发送的文本'
-              : '↖ 上方选择类型并点「连接 / 监听」，开启一条连接后这里即可输入'
-          "
-          :title="targetReady ? 'Enter 发送 · Shift+Enter 换行' : '上方开启一条连接后即可输入'"
+          :placeholder="quickMode === 'hex' ? '01 03 00 00 00 02 C4 0B' : '要发送的文本'"
+          title="Enter 发送 · Shift+Enter 换行"
           @input="onQuickInput"
           @keydown.enter="onQuickEnter"
         />
         <div class="quick-actions">
+          <label class="save-label">备注 <input v-model="quickLabel" type="text" placeholder="可选" /></label>
+          <button class="save-btn" title="把当前内容存为常用条目" @click="saveQuickAsItem">保存报文</button>
           <button
             v-if="isSideDock"
             ref="favoritesButton"
@@ -474,7 +476,7 @@ onUnmounted(() => {
             : "选择连接配置并建立连接后即可发送。"
         }}</span>
       </div>
-      <div v-else-if="quickAnalysis" class="feedback">
+      <div v-if="quickAnalysis" class="feedback">
         <span
           v-for="(b, i) in quickAnalysis.bytes.slice(0, CHIP_LIMIT)"
           :key="i"
@@ -523,11 +525,19 @@ onUnmounted(() => {
       <label for="sequence-gap">序列间隔</label>
       <input id="sequence-gap" v-model.number="gapMs" class="gap" type="number" min="0" step="50" />
       <span class="dim">ms</span>
-      <button class="primary" :disabled="!targetReady" @click="sendSequence">按顺序全部发送</button>
+      <button class="primary" :disabled="!targetReady || !items.length" @click="sendSequence">按顺序全部发送</button>
       <button @click="addItem">+ 新增</button>
     </div>
     <div class="items">
+      <p v-if="!items.length" class="empty-items">暂无保存的报文，在输入框中填写内容后点击“保存报文”。</p>
       <div v-for="(item, i) in items" :key="item.id" class="item">
+        <button
+          type="button"
+          class="item-preview"
+          :title="item.content || '空报文'"
+          :aria-label="`加载报文 ${item.label || i + 1}`"
+          @click="loadItem(item)"
+        >{{ item.content || '空报文' }}</button>
         <span class="badge" :class="item.mode">{{ item.mode === "hex" ? "HEX" : "文" }}</span>
         <input v-model="item.label" class="label" placeholder="备注" aria-label="报文备注" />
         <input
@@ -561,7 +571,7 @@ onUnmounted(() => {
         >
           {{ isLooping(item.id) ? "停" : "循环" }}
         </button>
-        <button :aria-label="`删除报文 ${item.label || i + 1}`" @click="removeItem(i)">✕</button>
+        <button :aria-label="`删除报文 ${item.label || i + 1}`" title="删除报文" @click="removeItem(i)">✕</button>
       </div>
     </div>
         </div>
@@ -682,41 +692,6 @@ onUnmounted(() => {
 .quick-row {
   display: flex;
   gap: 6px;
-}
-/* 缺依赖禁用时：hover 有响应——行内控件亮琥珀边 + 头顶浮出带箭头的指引（箭头指向本行，文案指明去上方） */
-.quick-row.blocked {
-  position: relative;
-}
-.quick-row.blocked:hover .quick-editor,
-.quick-row.blocked:hover .send-btn {
-  border-color: var(--out);
-}
-.quick-row.blocked:hover::before {
-  content: attr(data-hint);
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: -40px;
-  z-index: 20;
-  background: var(--panel);
-  border: 1px solid var(--out);
-  border-radius: var(--radius-s);
-  padding: 4px 10px;
-  font-size: 12px;
-  white-space: nowrap;
-  box-shadow: var(--shadow-pop);
-  pointer-events: none;
-}
-.quick-row.blocked:hover::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: -8px;
-  z-index: 21;
-  border: 6px solid transparent;
-  border-top-color: var(--out);
-  pointer-events: none;
 }
 .target-chip {
   color: var(--in);
@@ -935,6 +910,10 @@ onUnmounted(() => {
 .send-btn { width: 88px; height: 32px; font-size: 13px; border-radius: 7px; }
 .send-side .send-btn { width: 96px; height: 32px; }
 .favorites-btn { height: 32px; }
+.save-btn { height: 32px; }
+.quick-actions { flex-wrap: wrap; }
+.save-label { display: flex; align-items: center; gap: 5px; color: var(--text-dim); white-space: nowrap; }
+.save-label input { width: 100px; min-width: 0; height: 32px; }
 .loop-label { align-items: center; gap: 5px; color: var(--text-dim); font-size: 12px; }
 .enable-hint { border: 0; background: transparent; padding: 0; }
 .items-head { border-color: var(--separator); }
@@ -956,4 +935,13 @@ onUnmounted(() => {
 .favorites-titlebar { background: var(--toolbar); }
 .items-head { background: var(--panel); }
 .item { gap: 8px; }
+.item-preview {
+  flex: 1 0 100%;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+}
+.empty-items { margin: 12px 0; color: var(--text-dim); }
 </style>
