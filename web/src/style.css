@@ -1,0 +1,152 @@
+/* 主题架构：暗色为默认，亮色整组覆写；跟随系统由 JS 解析后落到 data-theme，CSS 只认结果 */
+:root {
+  color-scheme: dark;
+  --bg: #1e1e1e;
+  --panel: #282828;
+  --panel-2: #333333;
+  --border: #494949;
+  --text: #f2f2f2;
+  --text-dim: #b5b5ba;
+  --accent: #0a84ff;
+  --on-accent: #08121d;
+  --in: #3fd08f;
+  --out: #ffb454;
+  --on-out: #241300;
+  --error: #ff6b6b;
+  /* design token：圆角 / 弹层投影 / 强调色软化——各处只引用，不各自定义 */
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --accent-soft: color-mix(in srgb, var(--accent) 30%, transparent);
+  --error-soft: color-mix(in srgb, var(--error) 12%, transparent);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --panel: #ffffff;
+  --panel-2: #f0f0f2;
+  --border: #d1d1d6;
+  --text: #1d1d1f;
+  --text-dim: #606067;
+  --accent: #0069d9;
+  --on-accent: #ffffff;
+  --in: #087a45;
+  --out: #965600;
+  --on-out: #ffffff;
+  --error: #bd3037;
+  --shadow-pop: 0 8px 24px rgba(15, 25, 40, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+}
+
+input,
+select,
+button,
+textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  padding: 3px 6px;
+}
+
+/* 原生 select 的弹出菜单由系统绘制、CSS 管不进去——项目内已全部改用自绘 AppSelect；
+   checkbox 用 accent-color 跟随主题强调色 */
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+input:focus,
+select:focus,
+button:focus {
+  outline: 1px solid var(--accent);
+}
+
+button {
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--accent);
+}
+/* 依赖未满足（如无连接）时置灰不可点——依赖可见性即操作指引 */
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+button:disabled:hover {
+  border-color: var(--border);
+}
+/* 主操作按钮：全局样式——子组件的 scoped CSS 作用不到兄弟面板的按钮 */
+.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.looping {
+  background: var(--out);
+  color: var(--on-out);
+  border-color: var(--out);
+}
+
+/* 弹层基类：皮肤统一从 token 来，各处只补定位与内边距 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+}
+.pop {
+  position: absolute;
+  z-index: 15;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-pop);
+}
+
+label {
+  color: var(--text-dim);
+}
+
+/* Shared desktop workbench controls */
+body { line-height: 1.45; }
+button, input, select, textarea { min-height: 30px; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
+button { padding-inline: 10px; font-weight: 550; }
+button:not(:disabled):hover { background-color: color-mix(in srgb, var(--panel-2) 75%, var(--text) 25%); }
+button:not(:disabled):active { filter: brightness(.94); }
+button.primary:not(:disabled):hover { background: var(--accent); filter: brightness(1.08); }
+input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: .85; }
+:where(button, input, textarea, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="checkbox"] { min-height: 0; width: 14px; height: 14px; vertical-align: middle; }
+code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+/* macOS-style surfaces and compact desktop controls */
+:root { --toolbar: #303030; --control: #414141; --control-border: #525252; --control-shadow: 0 1px 1px rgb(0 0 0 / 20%); --separator: #454545; }
+:root[data-theme="light"] { --toolbar: #f6f6f6; --control: #fff; --control-border: #c9c9cc; --control-shadow: 0 1px 2px rgb(0 0 0 / 10%); --separator: #dedee1; }
+button { background: var(--control); border-color: var(--control-border); box-shadow: var(--control-shadow); font-weight: 500; }
+input:not([type="checkbox"]), textarea { background: var(--control); border-color: var(--control-border); }
+input:not([type="checkbox"]):focus, textarea:focus { border-color: var(--accent); }
+.primary, .looping { box-shadow: var(--control-shadow); }
+.pop { border-color: var(--control-border); }
