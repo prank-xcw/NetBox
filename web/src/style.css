@@ -150,3 +150,20 @@ input:not([type="checkbox"]), textarea { background: var(--control); border-colo
 input:not([type="checkbox"]):focus, textarea:focus { border-color: var(--accent); }
 .primary, .looping { box-shadow: var(--control-shadow); }
 .pop { border-color: var(--control-border); }
+
+/* Keep Element Plus controls and teleported menus aligned with the app theme. */
+:root[data-theme] {
+  --el-color-primary: var(--accent);
+  --el-bg-color: var(--panel);
+  --el-bg-color-overlay: var(--panel);
+  --el-fill-color-light: var(--panel-2);
+  --el-text-color-primary: var(--text);
+  --el-text-color-regular: var(--text);
+  --el-text-color-secondary: var(--text-dim);
+  --el-text-color-placeholder: var(--text-dim);
+  --el-border-color: var(--control-border);
+  --el-border-color-light: var(--border);
+  --el-font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+}
+.connection-cascader-popper .el-cascader-menu { min-width: 150px; max-width: min(300px, 48vw); }
+.connection-cascader-popper .el-cascader-node__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

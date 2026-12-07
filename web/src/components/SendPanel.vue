@@ -12,6 +12,8 @@ import { analyzeHex, fixCrcTail, sanitizeHexInput, type HexAnalysis } from "../h
 const props = defineProps<{ collapsed: boolean; dock: "bottom" | "left" | "right" }>();
 const emit = defineEmits<{ expand: []; collapse: [] }>();
 const isSideDock = computed(() => props.dock !== "bottom");
+const connectionPanel = ref<InstanceType<typeof ConnectionPanel>>();
+defineExpose({ showConfig: (opener?: HTMLElement) => connectionPanel.value?.showConfig(opener) });
 
 interface SendItem {
   id: string;
@@ -372,7 +374,7 @@ onUnmounted(() => {
     </button>
     <div v-show="!collapsed" class="send-content">
     <!-- 操作带：①连接（正上方）→ ②组帧发送 → ③常用，从左到右=依赖顺序 -->
-    <ConnectionPanel />
+    <ConnectionPanel ref="connectionPanel" />
     <!-- 快捷发送区：控件一行 + 内容一框，敲完即发 -->
     <div class="quick">
       <div class="quick-controls">
