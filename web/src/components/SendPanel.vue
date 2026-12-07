@@ -428,7 +428,7 @@ onUnmounted(() => {
           <input v-model.number="quickLoopMs" class="loop-ms" type="number" min="50" step="50" aria-label="循环间隔（毫秒）" />
           <span>ms</span>
         </label>
-        <button :class="{ looping: quickLooping }" :disabled="!targetReady" @click="toggleQuickLoop">
+        <button :class="{ looping: quickLooping }" :disabled="!targetReady && !quickLooping" @click="toggleQuickLoop">
           {{ quickLooping ? "停循环" : "循环" }}
         </button>
       </div>
@@ -566,7 +566,7 @@ onUnmounted(() => {
         <button class="primary" :disabled="!targetReady" @click="sendItem(item)">发送</button>
         <button
           :class="{ looping: isLooping(item.id) }"
-          :disabled="!targetReady"
+          :disabled="!targetReady && !isLooping(item.id)"
           @click="toggleItemLoop(item)"
         >
           {{ isLooping(item.id) ? "停" : "循环" }}
