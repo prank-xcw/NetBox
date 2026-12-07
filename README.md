@@ -2,6 +2,19 @@
 
 面向 Apple 芯片 Mac 的桌面通信调试工具，基于 Tauri、Vue 和 Java，支持 TCP 客户端、TCP 服务端、UDP 和串口。
 
+
+**ProbeDock** is an open-source desktop communication debugging tool for **macOS on Apple Silicon**. It provides TCP client and server, UDP, and serial port connections in one workspace, built with Tauri, Vue, and Java.
+
+### Features
+
+- Send and inspect TCP, UDP, and serial data as text or hexadecimal bytes.
+- Use UTF-8, GBK, or GB18030 for text, with configurable encoding for sending and display.
+- Save common messages, schedule repeated or sequential sends, and calculate CRC16, SUM8, and XOR8 checksums.
+- Filter and fold communication logs, record sessions as JSONL, and restore connection settings and workspace preferences.
+- The desktop app manages its Java backend and bundles a Java runtime, so end users do not need to install Java separately.
+
+For development, macOS on Apple Silicon, Node.js 20+, Java 17 JDK, Maven, Rust, and Xcode Command Line Tools are required; backend integration tests also require Python 3. Run `npm ci` and `npm run desktop:dev` to start the development app. Build with `npm run desktop:build`; see the sections below for testing and packaging details.
+
 ## 技术架构
 
 **Tauri + Vue + Java**
