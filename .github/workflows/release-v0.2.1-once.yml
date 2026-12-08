@@ -26,7 +26,7 @@ jobs:
           release=$(gh api "repos/$GH_REPO/releases/$RELEASE_ID")
           jq -e --arg digest "sha256:$EXPECTED_ARCHIVE_SHA" '
             .draft == true and
-            .tag_name == "v0.2.1" and
+            .name == "ProbeDock v0.2.1" and
             .target_commitish == "f638cf2ebc6e159a9e7a82fca88675bcfcd1e4b0" and
             any(.assets[]; .name == "ProbeDock-v0.2.1-macos-arm64.zip" and .digest == $digest) and
             any(.assets[]; .name == "SHA256SUMS.txt")
@@ -60,5 +60,5 @@ jobs:
           b99291c68aa619bd140aa903733201ca1c7019a311718f83ca006c16dcfe95ce  ProbeDock-v0.2.1-macos-arm64.zip
           ```
           EOF
-          jq -n --rawfile body RELEASE-NOTES.md '{body:$body}' | gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" --input -
-          gh api "repos/$GH_REPO/releases/$RELEASE_ID" --jq '{html_url, draft, tag_name, target_commitish}'
+          jq -n --rawfile body RELEASE-NOTES.md '{tag_name:"v0.2.1",target_commitish:"f638cf2ebc6e159a9e7a82fca88675bcfcd1e4b0",name:"ProbeDock v0.2.1",body:$body}' | gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" --input -
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID" --jq -e 'select(.draft == true and .tag_name == "v0.2.1" and .target_commitish == "f638cf2ebc6e159a9e7a82fca88675bcfcd1e4b0") | {html_url, draft, tag_name, target_commitish}'
