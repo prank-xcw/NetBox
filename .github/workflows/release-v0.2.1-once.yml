@@ -1,4 +1,4 @@
-name: Prepare v0.2.1 release draft (one-time)
+name: Update v0.2.1 draft notes (one-time)
 
 on:
   push:
@@ -8,103 +8,57 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: release-draft-${{ github.repository }}
-  cancel-in-progress: false
-
 jobs:
-  build:
-    runs-on: macos-15
-    timeout-minutes: 40
-    env:
-      RELEASE_TAG: v0.2.1
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-          architecture: aarch64
-          cache: maven
-      - name: Validate component versions
-        run: python3 scripts/check-release-version.py "$RELEASE_TAG"
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test:web
-      - run: npm run test:backend
-      - name: Build and package Apple Silicon app
-        run: |
-          set -euo pipefail
-          npm run desktop:build
-          git diff --exit-code -- package-lock.json src-tauri/Cargo.lock
-          app=src-tauri/target/release/bundle/macos/ProbeDock.app
-          codesign --force --deep --sign - "$app"
-          codesign --verify --deep --strict "$app"
-          mkdir -p release-assets
-          archive="ProbeDock-${RELEASE_TAG}-macos-arm64.zip"
-          ditto -c -k --sequesterRsrc --keepParent "$app" "release-assets/$archive"
-          cd release-assets
-          shasum -a 256 "$archive" > SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-assets
-          path: release-assets/
-          if-no-files-found: error
-          retention-days: 7
-
-  draft:
-    needs: build
+  update-notes:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      RELEASE_TAG: v0.2.1
-      RELEASE_COMMIT: ${{ github.sha }}
+      GH_REPO: xiaohutaoQvQ/ProbeDock
+      RELEASE_ID: '473136376'
+      EXPECTED_ARCHIVE_SHA: b99291c68aa619bd140aa903733201ca1c7019a311718f83ca006c16dcfe95ce
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: release-assets
-          path: release-assets
-      - name: Create draft release
+      - name: Verify the existing draft and update its notes
         run: |
           set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-          cd release-assets
-          sha256sum -c SHA256SUMS.txt
-          existing=$(gh api --paginate "repos/$GH_REPO/releases" --jq ".[] | select(.tag_name == env.RELEASE_TAG) | .id")
-          if [ -n "$existing" ]; then
-            echo "A release or draft already exists for $RELEASE_TAG; leaving it unchanged." >&2
-            exit 1
-          fi
-          tag_ref=$(gh api --paginate "repos/$GH_REPO/git/matching-refs/tags/$RELEASE_TAG" --jq '.[] | select(.ref == ("refs/tags/" + env.RELEASE_TAG)) | .object.sha')
-          if [ -n "$tag_ref" ]; then
-            echo "Tag $RELEASE_TAG already exists; choose a new version." >&2
-            exit 1
-          fi
-          cat > RELEASE-NOTES.md <<EOF
-          # ProbeDock ${RELEASE_TAG}
+          release=$(gh api "repos/$GH_REPO/releases/$RELEASE_ID")
+          jq -e --arg digest "sha256:$EXPECTED_ARCHIVE_SHA" '
+            .draft == true and
+            .tag_name == "v0.2.1" and
+            .target_commitish == "f638cf2ebc6e159a9e7a82fca88675bcfcd1e4b0" and
+            any(.assets[]; .name == "ProbeDock-v0.2.1-macos-arm64.zip" and .digest == $digest) and
+            any(.assets[]; .name == "SHA256SUMS.txt")
+          ' <<<"$release" > /dev/null
+          cat > RELEASE-NOTES.md <<'EOF'
+# ProbeDock v0.2.1
 
-          请在发布前补充本次新增内容、修复和已知限制。
+## 更新内容
 
-          下载 Apple 芯片 Mac 的 ZIP，解压后将 ProbeDock.app 移入“应用程序”。应用已内置 Java 运行时。此版本使用 ad hoc 签名，未经 Apple Developer ID 签名或公证，macOS 首次打开时可能显示安全提示。真实设备和系统兼容性请以实测结果为准。
+- 常用报文可加载到快捷发送区，编辑后继续发送；保存时可填写备注。
+- 未连接时也可以提前编辑发送内容。
+- 连接断开后，仍可停止已经启动的循环发送。
+- 补充了下载、安装和后续发版说明。
 
-          Source commit: ${RELEASE_COMMIT}
+## 下载与安装
 
-          ## SHA-256
+- 适用于 Apple 芯片 Mac（macOS arm64）；应用已内置 Java 运行时。
+- 下载 ZIP 并解压，将 `ProbeDock.app` 移入“应用程序”。
+- 此版本使用 ad hoc 签名，未经 Apple Developer ID 签名或公证。首次打开时 macOS 可能显示安全提示。
 
-          \`\`\`
-          $(cat SHA256SUMS.txt)
-          \`\`\`
-          EOF
-          archive="ProbeDock-${RELEASE_TAG}-macos-arm64.zip"
-          gh release create "$RELEASE_TAG" "$archive" SHA256SUMS.txt \
-            --draft --title "ProbeDock ${RELEASE_TAG}" --notes-file RELEASE-NOTES.md \
-            --target "$RELEASE_COMMIT"
+## 已知限制
+
+- 真实串口设备和不同 macOS 版本仍需进一步实机验证。
+- 自动检查包括 lint、类型检查、24 项前端测试和 4 项后端测试。
+
+源码提交：`f638cf2ebc6e159a9e7a82fca88675bcfcd1e4b0`
+
+## SHA-256
+
+```
+b99291c68aa619bd140aa903733201ca1c7019a311718f83ca006c16dcfe95ce  ProbeDock-v0.2.1-macos-arm64.zip
+```
+EOF
+          jq -n --rawfile body RELEASE-NOTES.md '{body:$body}' | gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" --input -
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID" --jq '{html_url, draft, tag_name, target_commitish}'
