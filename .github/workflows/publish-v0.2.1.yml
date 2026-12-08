@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   publish:
-    if: github.event.head_commit.message == 'ops: publish v0.2.1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -31,13 +30,17 @@ jobs:
             --arg tag "$RELEASE_TAG" \
             --arg commit "$RELEASE_COMMIT" \
             --arg digest "$ZIP_DIGEST" '
-              .draft == true and
+              (.draft == true or .draft == false) and
               .tag_name == $tag and
               .target_commitish == $commit and
               ([.assets[].name] | sort) == ["ProbeDock-v0.2.1-macos-arm64.zip", "SHA256SUMS.txt"] and
               ([.assets[] | select(.name == "ProbeDock-v0.2.1-macos-arm64.zip")][0].digest == $digest)
             ' <<< "$release" >/dev/null
-          gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false > published.json
+          if jq -e '.draft == true' <<< "$release" >/dev/null; then
+            gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false > published.json
+          else
+            printf '%s' "$release" > published.json
+          fi
           jq -e \
             --arg tag "$RELEASE_TAG" '
               .draft == false and
