@@ -32,33 +32,33 @@ jobs:
             any(.assets[]; .name == "SHA256SUMS.txt")
           ' <<<"$release" > /dev/null
           cat > RELEASE-NOTES.md <<'EOF'
-# ProbeDock v0.2.1
-
-## 更新内容
-
-- 常用报文可加载到快捷发送区，编辑后继续发送；保存时可填写备注。
-- 未连接时也可以提前编辑发送内容。
-- 连接断开后，仍可停止已经启动的循环发送。
-- 补充了下载、安装和后续发版说明。
-
-## 下载与安装
-
-- 适用于 Apple 芯片 Mac（macOS arm64）；应用已内置 Java 运行时。
-- 下载 ZIP 并解压，将 `ProbeDock.app` 移入“应用程序”。
-- 此版本使用 ad hoc 签名，未经 Apple Developer ID 签名或公证。首次打开时 macOS 可能显示安全提示。
-
-## 已知限制
-
-- 真实串口设备和不同 macOS 版本仍需进一步实机验证。
-- 自动检查包括 lint、类型检查、24 项前端测试和 4 项后端测试。
-
-源码提交：`f638cf2ebc6e159a9e7a82fca88675bcfcd1e4b0`
-
-## SHA-256
-
-```
-b99291c68aa619bd140aa903733201ca1c7019a311718f83ca006c16dcfe95ce  ProbeDock-v0.2.1-macos-arm64.zip
-```
-EOF
+          # ProbeDock v0.2.1
+          
+          ## 更新内容
+          
+          - 常用报文可加载到快捷发送区，编辑后继续发送；保存时可填写备注。
+          - 未连接时也可以提前编辑发送内容。
+          - 连接断开后，仍可停止已经启动的循环发送。
+          - 补充了下载、安装和后续发版说明。
+          
+          ## 下载与安装
+          
+          - 适用于 Apple 芯片 Mac（macOS arm64）；应用已内置 Java 运行时。
+          - 下载 ZIP 并解压，将 `ProbeDock.app` 移入“应用程序”。
+          - 此版本使用 ad hoc 签名，未经 Apple Developer ID 签名或公证。首次打开时 macOS 可能显示安全提示。
+          
+          ## 已知限制
+          
+          - 真实串口设备和不同 macOS 版本仍需进一步实机验证。
+          - 自动检查包括 lint、类型检查、24 项前端测试和 4 项后端测试。
+          
+          源码提交：`f638cf2ebc6e159a9e7a82fca88675bcfcd1e4b0`
+          
+          ## SHA-256
+          
+          ```
+          b99291c68aa619bd140aa903733201ca1c7019a311718f83ca006c16dcfe95ce  ProbeDock-v0.2.1-macos-arm64.zip
+          ```
+          EOF
           jq -n --rawfile body RELEASE-NOTES.md '{body:$body}' | gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" --input -
           gh api "repos/$GH_REPO/releases/$RELEASE_ID" --jq '{html_url, draft, tag_name, target_commitish}'
