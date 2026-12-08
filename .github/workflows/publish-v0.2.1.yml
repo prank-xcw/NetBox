@@ -1,0 +1,47 @@
+name: Publish ProbeDock v0.2.1 (one-time)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-v0.2.1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.event.head_commit.message == 'ops: publish v0.2.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_ID: "473136376"
+      RELEASE_TAG: "v0.2.1"
+      RELEASE_COMMIT: "f638cf2ebc6e159a9e7a82fca88675bcfcd1e4b0"
+      ZIP_DIGEST: "sha256:b99291c68aa619bd140aa903733201ca1c7019a311718f83ca006c16dcfe95ce"
+    steps:
+      - name: Verify and publish the approved draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          release="$(gh api "repos/$GH_REPO/releases/$RELEASE_ID")"
+          jq -e \
+            --arg tag "$RELEASE_TAG" \
+            --arg commit "$RELEASE_COMMIT" \
+            --arg digest "$ZIP_DIGEST" '
+              .draft == true and
+              .tag_name == $tag and
+              .target_commitish == $commit and
+              ([.assets[].name] | sort) == ["ProbeDock-v0.2.1-macos-arm64.zip", "SHA256SUMS.txt"] and
+              ([.assets[] | select(.name == "ProbeDock-v0.2.1-macos-arm64.zip")][0].digest == $digest)
+            ' <<< "$release" >/dev/null
+          gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false > published.json
+          jq -e \
+            --arg tag "$RELEASE_TAG" '
+              .draft == false and
+              .tag_name == $tag and
+              .published_at != null and
+              (.html_url | contains("/releases/tag/" + $tag))
+            ' published.json
