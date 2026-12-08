@@ -3,7 +3,7 @@ name: Prepare v0.2.1 release draft (one-time)
 on:
   push:
     branches:
-      - codex/run-release-v0.2.1
+      - main
 
 permissions:
   contents: read
@@ -67,7 +67,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RELEASE_TAG: v0.2.1
-      RELEASE_COMMIT: f638cf2ebc6e159a9e7a82fca88675bcfcd1e4b0
+      RELEASE_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/download-artifact@v4
         with:
