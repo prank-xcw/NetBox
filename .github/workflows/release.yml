@@ -61,8 +61,9 @@ jobs:
             platform: macos-15-intel
             target: x86_64-apple-darwin
             args: "--target x86_64-apple-darwin --bundles app,dmg"
+          # 使用 macos-15-intel 交叉编译 aarch64-apple-darwin，绕开 GitHub 免费 arm64 节点拥堵排队超时问题
           - name: macOS Apple Silicon
-            platform: macos-15
+            platform: macos-15-intel
             target: aarch64-apple-darwin
             args: "--target aarch64-apple-darwin --bundles app,dmg"
 
