@@ -19,3 +19,4 @@ coverage/
 !src-tauri/tests/**
 !docs/
 !docs/**
+**/.DS_Store
