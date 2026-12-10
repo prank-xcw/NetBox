@@ -13,6 +13,7 @@
   "scripts": {
     "dev:web": "npm run dev -w web",
     "build:web": "npm run build -w web",
+    "tauri": "tauri",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "desktop:build:release": "tauri build --config src-tauri/tauri.updater.conf.json",
