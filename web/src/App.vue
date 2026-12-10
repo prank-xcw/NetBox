@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref, watch } from "vue";
 import { ElButton } from "element-plus/es/components/button/index";
 
+import appIcon from "./assets/probedock-icon.png";
 import AppSelect from "./components/AppSelect.vue";
 import ChecksumPanel from "./components/ChecksumPanel.vue";
 import LogPanel from "./components/LogPanel.vue";
@@ -107,18 +108,7 @@ onUnmounted(() => window.removeEventListener("resize", clampOnResize));
 <template>
   <div class="app">
     <header class="topbar">
-      <!-- 图标内联：三色走 design token，随主题切换（静态 icon.svg 仅作 favicon） -->
-      <svg class="logo" viewBox="0 0 64 64" aria-label="ProbeDock">
-        <circle cx="32" cy="32" r="30" fill="var(--panel-2)" stroke="var(--border)" />
-        <path
-          d="M10 38 C 18 38, 18 22, 28 22 S 38 42, 48 42"
-          stroke="var(--text-dim)"
-          stroke-width="5"
-          fill="none"
-          stroke-linecap="round"
-        />
-        <circle cx="48" cy="42" r="4" fill="var(--accent)" />
-      </svg>
+      <img class="logo" :src="appIcon" alt="" aria-hidden="true" />
       <div class="brand-block"><span class="brand">ProbeDock</span><span class="brand-subtitle">通信调试</span></div>
       <span v-if="state.lastError" class="error-banner" role="alert">{{ state.lastError }}</span>
       <span class="spacer" />
