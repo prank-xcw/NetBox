@@ -259,4 +259,19 @@ main {
 .brand-subtitle { font-size: 11px; letter-spacing: 0; }
 .divider-v { background: var(--toolbar); border-color: var(--separator); }
 .divider-v { border-left: 1px solid var(--separator); }
+
+/* Two resizable cards on the tinted workbench canvas. */
+.app { background: var(--canvas); }
+.topbar { min-height: 68px; padding: 12px 18px; background: transparent; border: 0; }
+.logo { width: 38px; height: 38px; }
+.brand-block { flex-direction: row; align-items: center; gap: 10px; }
+.brand { font-size: 16px; font-weight: 700; }
+.brand-subtitle { margin: 0; padding-left: 10px; border-left: 1px solid var(--border); font-size: 12px; }
+.body { padding: 0 14px 14px; }
+.main { min-height: 0; }
+.log-panel { order: 0; min-width: 0; }
+.divider-v { order: 1; width: 12px; background: transparent; border: 0; border-radius: 6px; }
+.divider-v:hover, .divider-v:focus-visible { background: var(--accent-soft); }
+.send-wrap { order: 2; min-width: 0; }
+@media (max-width: 850px) { .body { padding: 0 8px 8px; } .topbar { min-height: 58px; } .divider-v { width: 8px; } }
 </style>

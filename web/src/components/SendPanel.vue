@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onUnmounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { ElButton } from "element-plus/es/components/button/index";
 
 import { sendMsg, state } from "../store";
@@ -66,6 +66,25 @@ const favoritesOpen = ref(false);
 const favoritesButton = ref<HTMLButtonElement>();
 const favoritesCloseButton = ref<HTMLButtonElement>();
 const quickEditor = ref<HTMLTextAreaElement>();
+const editorWidth = ref(0);
+const editorScrollTop = ref(0);
+const editorLines = computed(() => quickContent.value.split("\n"));
+let editorObserver: ResizeObserver | undefined;
+
+function syncEditorGutter(): void {
+  if (!quickEditor.value) return;
+  editorWidth.value = quickEditor.value.clientWidth;
+  editorScrollTop.value = quickEditor.value.scrollTop;
+}
+
+onMounted(() => {
+  syncEditorGutter();
+  if (quickEditor.value && typeof ResizeObserver !== "undefined") {
+    editorObserver = new ResizeObserver(syncEditorGutter);
+    editorObserver.observe(quickEditor.value);
+  }
+});
+watch(quickContent, () => { void nextTick(syncEditorGutter); });
 
 function trapFavoritesFocus(event: KeyboardEvent): void {
   if (!isSideDock.value || !favoritesOpen.value || event.key !== "Tab") return;
@@ -370,6 +389,7 @@ function removeItem(index: number): void {
 }
 
 onUnmounted(() => {
+  editorObserver?.disconnect();
   for (const key of [...loops.keys()]) stopLoop(key);
 });
 </script>
@@ -434,6 +454,12 @@ onUnmounted(() => {
       </div>
       <!-- 输入内容可提前编辑；连接就绪后才能发送。 -->
       <div class="quick-row">
+        <div class="editor-frame">
+          <div class="line-gutter" aria-hidden="true">
+            <div class="line-mirror" :style="{ width: editorWidth + 'px', transform: `translateY(-${editorScrollTop}px)` }">
+              <div v-for="(line, index) in editorLines" :key="index" class="mirror-line" :data-number="index + 1">{{ line || '\u200b' }}</div>
+            </div>
+          </div>
         <textarea
           ref="quickEditor"
           v-model="quickContent"
@@ -443,7 +469,9 @@ onUnmounted(() => {
           title="Enter 发送 · Shift+Enter 换行"
           @input="onQuickInput"
           @keydown.enter="onQuickEnter"
+          @scroll.passive="syncEditorGutter"
         />
+        </div>
         <div class="quick-actions">
           <label class="save-label">备注 <input v-model="quickLabel" type="text" placeholder="可选" /></label>
           <button class="save-btn" title="把当前内容存为常用条目" @click="saveQuickAsItem">保存报文</button>
@@ -944,4 +972,33 @@ onUnmounted(() => {
   font-family: "SF Mono", Menlo, Consolas, monospace;
 }
 .empty-items { margin: 12px 0; color: var(--text-dim); }
+
+.send { background: transparent; }
+.send-content { gap: 12px; }
+.quick { padding: 18px; gap: 12px; border: 1px solid var(--border); border-radius: 18px; background: var(--panel); box-shadow: var(--card-shadow); }
+.send-side .quick { border: 1px solid var(--border); min-height: 250px; }
+.quick-heading strong { font-size: 17px; font-weight: 700; }
+.quick-editor { background: var(--control); border-color: var(--control-border); padding: 12px; }
+.quick-actions { align-items: center; }
+.favorites-modal .favorites-dialog { box-shadow: var(--shadow-pop); }
+@media (max-width: 850px) { .quick { padding: 12px; } }
+.editor-frame {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 88px;
+  overflow: hidden;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--control);
+}
+.editor-frame:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.send-side .editor-frame { width: 100%; min-height: 0; height: auto; }
+.line-gutter { position: relative; flex: 0 0 42px; overflow: hidden; border-right: 1px solid var(--separator); background: var(--panel-2); }
+.line-mirror, .quick-editor { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.6; letter-spacing: normal; }
+.line-mirror { position: absolute; top: 0; left: 100%; padding: 12px; color: transparent; pointer-events: none; }
+.mirror-line { position: relative; min-height: 1.6em; white-space: pre-wrap; overflow-wrap: break-word; }
+.mirror-line::before { content: attr(data-number); position: absolute; right: calc(100% + 12px); width: 42px; padding-right: 9px; text-align: right; color: var(--text-dim); }
+.editor-frame .quick-editor { display: block; flex: 1; width: 0; min-width: 0; height: 100%; padding: 12px; border: 0; border-radius: 0; outline: 0; box-shadow: none; }
+.editor-frame .quick-editor:focus { box-shadow: none; outline: none; }
 </style>

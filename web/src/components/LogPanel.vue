@@ -387,4 +387,19 @@ function clear(): void {
 .entry:hover { background: var(--panel-2); }
 .meta { align-items: center; }
 .arrow { min-width: 38px; }
+
+.log { overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--panel); box-shadow: var(--card-shadow); }
+.log-heading { padding: 18px 18px 12px; }
+.log-heading h1 { font-size: 17px; }
+.log-count { border-radius: 20px; padding: 4px 10px; }
+.toolbar { padding: 8px 18px 14px; }
+.entries { padding: 0 18px 14px; }
+.entry { border-left: 0; border-bottom: 1px solid var(--separator); padding: 11px 10px; }
+.entry:hover { border-radius: 8px; }
+.arrow { padding: 3px 8px; border-radius: 8px; }
+.entry.in .arrow { color: var(--in); background: color-mix(in srgb, var(--in) 12%, var(--panel)); }
+.entry.out .arrow { color: var(--accent); background: var(--accent-soft); }
+.hex { color: var(--text); }
+.toolbar { gap: 6px; }
+.toolbar .filter { flex: 1 1 120px; min-width: 110px; }
 </style>

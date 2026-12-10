@@ -564,4 +564,8 @@ watch(
 .serial-device select { flex: 1; min-width: 0; }
 .serial-params { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .config-form label.serial-flow { flex-direction: row; align-items: center; }
+
+.conn { padding: 16px; border: 1px solid var(--border); border-radius: 18px; background: var(--panel); box-shadow: var(--card-shadow); }
+.section-label { font-size: 15px; }
+@media (max-width: 850px) { .conn { padding: 12px; } }
 </style>

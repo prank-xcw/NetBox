@@ -186,3 +186,32 @@ input:not([type="checkbox"]):focus, textarea:focus { border-color: var(--accent)
 .el-input .el-input__inner, .el-select .el-select__input { min-height: 0; padding: 0; border: 0; outline: 0; background: transparent; box-shadow: none; color: var(--text); }
 .el-select-dropdown__item { font-size: 13px; }
 .app-select-popper { max-width: min(380px, calc(100vw - 24px)); }
+
+
+/* ProbeDock workbench: calm tinted canvas and elevated surfaces. */
+:root {
+  --canvas: linear-gradient(125deg, #172235 0%, #1a2932 58%, #18302f 100%);
+  --card-shadow: 0 6px 24px rgb(0 0 0 / 16%);
+  --panel: #222d3b; --panel-2: #2d3a4b; --toolbar: transparent;
+  --control: #273445; --control-border: #46576a; --separator: #3a495b;
+  --border: #46576a; --text: #edf3ff; --text-dim: #b5c4d8;
+  --accent: #65a6ff; --on-accent: #fff; --in: #61d5a2; --out: #f6c16f;
+  --radius-s: 8px; --radius-m: 14px;
+}
+:root[data-theme="light"] {
+  --canvas: linear-gradient(125deg, #edf2fd 0%, #eff4f8 52%, #e5f4ef 100%);
+  --card-shadow: 0 6px 24px rgb(35 65 100 / 8%);
+  --panel: #fff; --panel-2: #eef3f9; --toolbar: transparent;
+  --control: #f9fbfe; --control-border: #d1dce8; --separator: #e5ebf3;
+  --border: #d9e3ee; --text: #152747; --text-dim: #53677f;
+  --accent: #1667d9; --on-accent: #fff; --in: #087e50; --out: #965600;
+}
+body { background: var(--canvas); }
+button, input:not([type="checkbox"]), textarea { border-radius: var(--radius-s); }
+.primary:not(:disabled), .el-button--primary:not(.is-disabled) {
+  background: linear-gradient(115deg, #1764df, #009eaa);
+  border-color: transparent; color: #fff;
+}
+button.primary:not(:disabled):hover, .el-button--primary:not(.is-disabled):hover {
+  background: linear-gradient(115deg, #125ac9, #008b96); color: #fff;
+}
