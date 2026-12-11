@@ -6,6 +6,7 @@ import AutoReplyManager from "./AutoReplyManager.vue";
 import FavoritesManager from "./FavoritesManager.vue";
 import ToolboxPanel from "./ToolboxPanel.vue";
 import {
+  RELEASES_URL,
   checkForUpdate,
   downloadAndInstallUpdate,
   fetchDataOverview,
@@ -409,7 +410,7 @@ onMounted(() => {
           <button
             type="button"
             class="update-btn"
-            @click="openExternalUrl('https://github.com/prank-xcw/NetBox/releases')"
+            @click="openExternalUrl(RELEASES_URL)"
           >
             前往 GitHub Releases
           </button>

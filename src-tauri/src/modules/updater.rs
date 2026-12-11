@@ -7,7 +7,7 @@ use tokio::sync::Mutex;
 
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    UpdateCheckResult, UpdateInstallResult, UpdateProgressEvent, APP_VERSION, GITHUB_RELEASES_PAGE,
+    github_releases_page, UpdateCheckResult, UpdateInstallResult, UpdateProgressEvent, APP_VERSION,
 };
 
 /// 官方签名在线更新服务（基于 tauri-plugin-updater + Ed25519 公钥验签）
@@ -40,7 +40,7 @@ impl UpdaterService {
                 current_version: APP_VERSION.to_string(),
                 latest_version: Some(APP_VERSION.to_string()),
                 has_update: false,
-                release_url: GITHUB_RELEASES_PAGE.to_string(),
+                release_url: github_releases_page(),
                 release_notes: None,
                 pub_date: None,
                 can_auto_install: false,
@@ -58,7 +58,8 @@ impl UpdaterService {
             .map(str::to_string);
         let pub_date = update.date.map(|d| d.to_string());
         let release_url = format!(
-            "{GITHUB_RELEASES_PAGE}/tag/v{}",
+            "{}/tag/v{}",
+            github_releases_page(),
             latest_version.trim_start_matches('v')
         );
 
